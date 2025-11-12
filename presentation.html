@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DVURE - Processus Unifiés et Approches Agiles</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            overflow: hidden;
+        }
+
+        .presentation-container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .slide {
+            width: 90vw;
+            height: 90vh;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 60px;
+            display: none;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        .slide h1 {
+            color: #2c3e50;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            text-align: center;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 20px;
+        }
+
+        .slide h2 {
+            color: #34495e;
+            font-size: 1.8em;
+            margin-bottom: 25px;
+            margin-top: 30px;
+        }
+
+        .slide h3 {
+            color: #2980b9;
+            font-size: 1.4em;
+            margin-bottom: 15px;
+            margin-top: 20px;
+        }
+
+        .slide p, .slide li {
+            font-size: 1.1em;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .slide ul {
+            margin-left: 30px;
+            margin-bottom: 20px;
+        }
+
+        .slide li {
+            margin-bottom: 10px;
+        }
+
+        .highlight-box {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-left: 5px solid #3498db;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+
+        .phase-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .phase-table th {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: bold;
+        }
+
+        .phase-table td {
+            padding: 15px;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        .phase-table tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .gantt-container {
+            margin: 30px 0;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .gantt-bar {
+            height: 40px;
+            background: linear-gradient(90deg, #3498db, #2ecc71, #f39c12, #e74c3c);
+            border-radius: 20px;
+            margin: 20px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .gantt-phase {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        .phase-1 { background: #3498db; width: 25%; }
+        .phase-2 { background: #2ecc71; width: 25%; }
+        .phase-3 { background: #f39c12; width: 37.5%; }
+        .phase-4 { background: #e74c3c; width: 12.5%; }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .tool-card {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid #3498db;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .tool-card h4 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .milestone-list {
+            background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .milestone-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .milestone-number {
+            background: #3498db;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-weight: bold;
+        }
+
+        .navigation {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+            z-index: 1000;
+        }
+
+        .nav-btn {
+            background: rgba(255,255,255,0.9);
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            color: #2c3e50;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background: #3498db;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .slide-counter {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            background: rgba(255,255,255,0.9);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            color: #2c3e50;
+            z-index: 1000;
+        }
+
+        .icon {
+            font-size: 1.2em;
+            margin-right: 8px;
+            color: #3498db;
+            font-weight: bold;
+        }
+        
+        .team-member {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            border-left: 4px solid #3498db;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .specification-box {
+            background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 5px solid #f39c12;
+        }
+        
+        .requirement-item {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border-left: 4px solid #2ecc71;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        @media (max-width: 768px) {
+            .slide {
+                width: 95vw;
+                height: 95vh;
+                padding: 30px;
+            }
+            
+            .slide h1 {
+                font-size: 2em;
+            }
+            
+            .slide h2 {
+                font-size: 1.5em;
+            }
+            
+            .tools-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="slide-counter">
+        <span id="current-slide">1</span> / <span id="total-slides">10</span>
+    </div>
+
+    <div class="presentation-container">
+        <!-- Slide 1: Title -->
+        <div class="slide active">
+            <h1>DVURE — Digital Platform for Student Life Management</h1>
+            <div class="highlight-box">
+                <h2>Processus Unifiés et Approches Agiles</h2>
+                <p style="text-align: center; font-size: 1.3em; color: #2c3e50;">
+                    Application du Processus Unifié Rational (RUP) combiné avec des itérations agiles
+                </p>
+            </div>
+            <div style="text-align: center; margin-top: 40px;">
+                <h3>Équipe de développement</h3>
+                <div class="team-member">
+                    <strong>Iheb Gafsi</strong> - Etudiant - RT4
+                </div>
+                <div class="team-member">
+                    <strong>Omar Sagga</strong> - Etudiant - RT4
+                </div>
+                <div class="team-member">
+                    <strong>Haythem Krid</strong> - Etudiant - RT4
+                </div>
+                <p style="margin-top: 20px;">Projet réalisé dans le cadre du cours "Processus Unifiés et Approches Agiles"</p>
+            </div>
+        </div>
+
+        <!-- Slide 2: Contexte du projet -->
+        <div class="slide">
+            <h1>Contexte du projet</h1>
+            
+            <h2>Objectif</h2>
+            <div class="highlight-box">
+                <p>Créer une plateforme numérique pour faciliter la communication entre la <strong>Direction de la Vie Universitaire (DVURE)</strong> et les <strong>clubs/étudiants</strong>.</p>
+            </div>
+
+            <h2>Problématique</h2>
+            <ul>
+                <li><span class="icon">■</span>Gestion manuelle et lente des demandes d'événements</li>
+                <li><span class="icon">■</span>Absence d'un calendrier centralisé</li>
+                <li><span class="icon">■</span>Communication fragmentée entre acteurs</li>
+            </ul>
+
+            <h2>Solution proposée</h2>
+            <ul>
+                <li><span class="icon">■</span>Application <strong>web</strong> pour la direction</li>
+                <li><span class="icon">■</span>Application <strong>mobile multiplateforme</strong> pour les clubs et étudiants</li>
+                <li><span class="icon">■</span>Système de <strong>notification et validation automatisée</strong></li>
+            </ul>
+        </div>
+
+        <!-- Slide 3: Justification & Conceptualisation -->
+        <div class="slide">
+            <h1>Justification & Conceptualisation</h1>
+            
+            <h2>Besoins utilisateurs</h2>
+            <div class="tools-grid">
+                <div class="tool-card">
+                    <h4><span class="icon">►</span>DVURE</h4>
+                    <p>Gestion centralisée des salles et événements</p>
+                </div>
+                <div class="tool-card">
+                    <h4><span class="icon">►</span>Clubs</h4>
+                    <p>Demandes rapides, suivi en temps réel, visibilité des événements</p>
+                </div>
+            </div>
+
+            <h2>Valeur ajoutée</h2>
+            <ul>
+                <li><span class="icon">■</span>Gain de temps</li>
+                <li><span class="icon">■</span>Réduction de la charge administrative</li>
+                <li><span class="icon">■</span>Meilleure transparence entre acteurs</li>
+            </ul>
+
+            <h2>Approche adoptée</h2>
+            <div class="highlight-box">
+                <p>Application du <strong>Processus Unifié Rational (RUP)</strong>, combiné avec des <strong>itérations agiles</strong> pour adapter le développement selon les retours utilisateurs.</p>
+            </div>
+        </div>
+
+        <!-- Slide 4: Spécifications fonctionnelles et non-fonctionnelles -->
+        <div class="slide">
+            <h1>Spécifications du système</h1>
+            
+            <h2>Spécifications fonctionnelles</h2>
+            <div class="specification-box">
+                <h3>Acteurs principaux</h3>
+                <ul>
+                    <li><span class="icon">►</span><strong>DVURE (Direction)</strong> - Gestionnaire des ressources universitaires</li>
+                    <li><span class="icon">►</span><strong>Clubs étudiants</strong> - Organisateurs d'événements</li>
+                    <li><span class="icon">►</span><strong>Étudiants</strong> - Participants aux événements</li>
+                </ul>
+            </div>
+
+            <div class="requirement-item">
+                <h3>Fonctionnalités principales</h3>
+                <ul>
+                    <li><span class="icon">■</span>Demande de réservation de salles par les clubs</li>
+                    <li><span class="icon">■</span>Validation/refus des demandes par la DVURE</li>
+                    <li><span class="icon">■</span>Calendrier centralisé des événements</li>
+                    <li><span class="icon">■</span>Système de notifications en temps réel</li>
+                    <li><span class="icon">■</span>Gestion des conflits de réservation</li>
+                </ul>
+            </div>
+
+            <h2>Spécifications non-fonctionnelles</h2>
+            <div class="requirement-item">
+                <h3>Contraintes de qualité</h3>
+                <ul>
+                    <li><span class="icon">■</span><strong>Performance :</strong> Temps de réponse < 2 secondes</li>
+                    <li><span class="icon">■</span><strong>Disponibilité :</strong> 99.5% de temps de fonctionnement</li>
+                    <li><span class="icon">■</span><strong>Sécurité :</strong> Authentification et autorisation robustes</li>
+                    <li><span class="icon">■</span><strong>Scalabilité :</strong> Support de 1000+ utilisateurs simultanés</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 5: Processus Unifié - Phases et Progression -->
+        <div class="slide">
+            <h1>Processus Unifié — Phases et Progression (8 semaines)</h1>
+            
+            <table class="phase-table">
+                <thead>
+                    <tr>
+                        <th>Phase</th>
+                        <th>Durée</th>
+                        <th>Objectifs</th>
+                        <th>Jalons (Livrables)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Inception</strong></td>
+                        <td>Semaines 1–2</td>
+                        <td>
+                            • Identifier les acteurs et besoins<br>
+                            • Définir la portée du projet<br>
+                            • Créer les premiers cas d'utilisation
+                        </td>
+                        <td>
+                            <span class="icon">►</span>Cahier des charges validé<br>
+                            <span class="icon">►</span>Diagrammes d'acteurs et d'utilisation
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>Élaboration</strong></td>
+                        <td>Semaines 3–4</td>
+                        <td>
+                            • Élaborer l'architecture fonctionnelle<br>
+                            • Créer les maquettes UX/UI<br>
+                            • Définir les risques principaux
+                        </td>
+                        <td>
+                            <span class="icon">►</span>Prototype fonctionnel (Figma)<br>
+                            <span class="icon">►</span>Backlog ClickUp validé
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>Construction</strong></td>
+                        <td>Semaines 5–7</td>
+                        <td>
+                            • Développement des modules web et mobile<br>
+                            • Intégration continue et tests unitaires<br>
+                            • Itérations hebdomadaires avec retours utilisateurs
+                        </td>
+                        <td>
+                            <span class="icon">►</span>Version bêta fonctionnelle<br>
+                            <span class="icon">►</span>Documentation des tests
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>Transition</strong></td>
+                        <td>Semaine 8</td>
+                        <td>
+                            • Tests finaux et validation par les utilisateurs<br>
+                            • Déploiement sur environnement cloud<br>
+                            • Présentation et rapport final
+                        </td>
+                        <td>
+                            <span class="icon">►</span>Version finale déployée<br>
+                            <span class="icon">►</span>Rapport de projet et soutenance
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Slide 6: Diagramme de Gantt -->
+        <div class="slide">
+            <h1>Diagramme de Gantt (Vue d'ensemble 8 semaines)</h1>
+            
+            <div class="gantt-container">
+                <h3>Progression des phases</h3>
+                <div class="gantt-bar">
+                    <div class="gantt-phase phase-1">Inception<br>(2 sem)</div>
+                    <div class="gantt-phase phase-2">Élaboration<br>(2 sem)</div>
+                    <div class="gantt-phase phase-3">Construction<br>(3 sem)</div>
+                    <div class="gantt-phase phase-4">Transition<br>(1 sem)</div>
+                </div>
+                
+                <div style="margin-top: 30px;">
+                    <h3>Jalons marqués à chaque fin de phase</h3>
+                    <ul>
+                        <li><span class="icon">►</span><strong>Fin Inception :</strong> Cahier des charges + cas d'utilisation</li>
+                        <li><span class="icon">►</span><strong>Fin Élaboration :</strong> Prototype + architecture validée</li>
+                        <li><span class="icon">►</span><strong>Fin Construction :</strong> Version bêta stable</li>
+                        <li><span class="icon">►</span><strong>Fin Transition :</strong> Déploiement final et présentation</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: Gestion du projet et outils collaboratifs -->
+        <div class="slide">
+            <h1>Gestion du projet et outils collaboratifs</h1>
+            
+            <div class="tools-grid">
+                <div class="tool-card">
+                    <h4><span class="icon">►</span>ClickUp</h4>
+                    <p>Planification des tâches, gestion du backlog, diagramme de Gantt, suivi des jalons</p>
+                </div>
+                <div class="tool-card">
+                    <h4><span class="icon">►</span>Slack</h4>
+                    <p>Communication asynchrone et échanges rapides</p>
+                </div>
+                <div class="tool-card">
+                    <h4><span class="icon">►</span>Figma</h4>
+                    <p>Conception collaborative et maquettage</p>
+                </div>
+                <div class="tool-card">
+                    <h4><span class="icon">►</span>GitHub Projects</h4>
+                    <p>Suivi du code et intégration continue</p>
+                </div>
+            </div>
+
+            <h2>Méthodologie Agile intégrée</h2>
+            <div class="highlight-box">
+                <ul>
+                    <li><span class="icon">■</span>Sprint hebdomadaire avec rétrospectives rapides</li>
+                    <li><span class="icon">■</span>Priorisation dynamique selon le feedback DVURE/étudiants</li>
+                    <li><span class="icon">■</span>Documentation continue et validation incrémentale</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 8: Jalons clés -->
+        <div class="slide">
+            <h1>Jalons clés</h1>
+            
+            <div class="milestone-list">
+                <div class="milestone-item">
+                    <div class="milestone-number">1</div>
+                    <div>
+                        <h4>Fin Inception</h4>
+                        <p>Cahier des charges + cas d'utilisation</p>
+                    </div>
+                </div>
+                <div class="milestone-item">
+                    <div class="milestone-number">2</div>
+                    <div>
+                        <h4>Fin Élaboration</h4>
+                        <p>Prototype + architecture validée</p>
+                    </div>
+                </div>
+                <div class="milestone-item">
+                    <div class="milestone-number">3</div>
+                    <div>
+                        <h4>Fin Construction</h4>
+                        <p>Version bêta stable</p>
+                    </div>
+                </div>
+                <div class="milestone-item">
+                    <div class="milestone-number">4</div>
+                    <div>
+                        <h4>Fin Transition</h4>
+                        <p>Déploiement final et présentation du projet</p>
+                    </div>
+                </div>
+            </div>
+
+            <h2>Suivi et validation</h2>
+            <div class="highlight-box">
+                <p>Chaque jalon est validé par des <strong>revues de code</strong>, des <strong>tests utilisateurs</strong>, et des <strong>rétrospectives d'équipe</strong> pour assurer la qualité et l'alignement avec les objectifs.</p>
+            </div>
+        </div>
+
+        <!-- Slide 9: Conclusion -->
+        <div class="slide">
+            <h1>Conclusion</h1>
+            
+            <div class="highlight-box">
+                <h2>Le projet DVURE illustre une application concrète du Processus Unifié</h2>
+                <p>Soutenu par une approche <strong>Agile itérative</strong>, il permet d'aligner les besoins des utilisateurs avec les objectifs techniques.</p>
+            </div>
+
+            <h2>Bénéfices obtenus</h2>
+            <div class="tools-grid">
+                <div class="tool-card">
+                    <h4><span class="icon">►</span>Évolution continue</h4>
+                    <p>Adaptation constante aux retours utilisateurs</p>
+                </div>
+                <div class="tool-card">
+                    <h4><span class="icon">►</span>Collaboration efficace</h4>
+                    <p>Communication fluide entre tous les acteurs</p>
+                </div>
+                <div class="tool-card">
+                    <h4><span class="icon">►</span>Livraison de valeur rapide</h4>
+                    <p>Délivrance incrémentale des fonctionnalités</p>
+                </div>
+            </div>
+
+            <h2>Perspectives</h2>
+            <div class="highlight-box">
+                <p>Cette approche méthodologique garantit une <strong>qualité élevée</strong>, une <strong>satisfaction utilisateur</strong> optimale, et une <strong>maintenance facilitée</strong> du système développé.</p>
+            </div>
+        </div>
+
+        <!-- Slide 10: Questions -->
+        <div class="slide">
+            <h1>Questions & Discussion</h1>
+            
+            <div style="text-align: center; margin-top: 100px;">
+                <h2>Merci pour votre attention !</h2>
+                <div class="highlight-box" style="margin: 50px auto; max-width: 600px;">
+                    <h3>Points de discussion possibles :</h3>
+                    <ul style="text-align: left; margin-top: 20px;">
+                        <li><span class="icon">■</span>Adaptation du Processus Unifié aux projets agiles</li>
+                        <li><span class="icon">■</span>Gestion des risques dans les phases courtes</li>
+                        <li><span class="icon">■</span>Outils collaboratifs et leur impact sur la productivité</li>
+                        <li><span class="icon">■</span>Mesure de la satisfaction utilisateur</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="navigation">
+        <button class="nav-btn" onclick="previousSlide()">← Précédent</button>
+        <button class="nav-btn" onclick="nextSlide()">Suivant →</button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        
+        document.getElementById('total-slides').textContent = totalSlides;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+            document.getElementById('current-slide').textContent = currentSlide + 1;
+        }
+
+        function nextSlide() {
+            showSlide(currentSlide + 1);
+        }
+
+        function previousSlide() {
+            showSlide(currentSlide - 1);
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                previousSlide();
+            }
+        });
+
+        // Touch/swipe support for mobile
+        let startX = 0;
+        let startY = 0;
+
+        document.addEventListener('touchstart', function(e) {
+            startX = e.touches[0].clientX;
+            startY = e.touches[0].clientY;
+        });
+
+        document.addEventListener('touchend', function(e) {
+            if (!startX || !startY) return;
+
+            let endX = e.changedTouches[0].clientX;
+            let endY = e.changedTouches[0].clientY;
+
+            let diffX = startX - endX;
+            let diffY = startY - endY;
+
+            if (Math.abs(diffX) > Math.abs(diffY)) {
+                if (diffX > 50) {
+                    nextSlide();
+                } else if (diffX < -50) {
+                    previousSlide();
+                }
+            }
+
+            startX = 0;
+            startY = 0;
+        });
+    </script>
+</body>
+</html>
